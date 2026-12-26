@@ -36,7 +36,7 @@ Or copy `skills/batchgate/` into your agent skills directory.
 
 ## 📊 Measured on a home AI cluster, Claude Code, agy, Codex
 
-Same tasks, same deterministic gate, both arms. Full table + limits:
+Same tasks, same deterministic gate, both arms. Multi-FAIL limits: cap-hit (>3 FAILs) untested; reasoning-heavy latency fragile — smaller batches there, do not claim -50% latency on that class. Full table + limits:
 [benchmark/RESULTS.md](benchmark/RESULTS.md).
 
 | experiment | n | quality | tokens | latency |
@@ -49,6 +49,7 @@ Same tasks, same deterministic gate, both arms. Full table + limits:
 | Cut handoff vs full history | 10 paired | 10/10 both | **−22.2%** | +29.5% (tokens only) |
 | Parallel batches e2e, 2x batch-3 cheap vs sequential strong+advisor | 6/arm gate74 | 6/6 74/74 both | **-95.3% cost** | makespan **-74.3%** |
 | Wide-gate escalation e2e, balanced parallel batch-3, 1 FAIL escalated | 6/arm gate136 | 6/6 136/136 both final | **-93.0% cost** escalation paid | makespan **-77.1%** |
+| Multi-FAIL escalation e2e, parallel batch-4, 2 reasoning FAILs cap 3 | 8/arm gate302 | 8/8 302/302 final, above baseline 7/8 | **-84.7% cost** gross proxy, escalations paid | makespan **-53.8%** thin margin |
 | Mixed-difficulty cascade, pooled escalation | 120 task-arms | 118/120 (all-Sonnet 120/120) | **18.6% of all-Sonnet cost** | break-even fail rate 23.6% |
 
 Why it works: every call pays a fixed harness/context floor. Six tasks in
