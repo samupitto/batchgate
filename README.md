@@ -48,6 +48,7 @@ Same tasks, same deterministic gate, both arms. Full table + limits:
 | Batch 6, advisor-off verified | 12 | 146/146 both | **−66.0%** | −43.5% |
 | Cut handoff vs full history | 10 paired | 10/10 both | **−22.2%** | +29.5% (tokens only) |
 | Parallel batches e2e, 2x batch-3 cheap vs sequential strong+advisor | 6/arm gate74 | 6/6 74/74 both | **-95.3% cost** | makespan **-74.3%** |
+| Wide-gate escalation e2e, balanced parallel batch-3, 1 FAIL escalated | 6/arm gate136 | 6/6 136/136 both final | **-93.0% cost** escalation paid | makespan **-77.1%** |
 | Mixed-difficulty cascade, pooled escalation | 120 task-arms | 118/120 (all-Sonnet 120/120) | **18.6% of all-Sonnet cost** | break-even fail rate 23.6% |
 
 Why it works: every call pays a fixed harness/context floor. Six tasks in
