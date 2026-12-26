@@ -8,4 +8,6 @@
 | Batch6 + advisor-off verified | 12 | 146/146 both | -66.0% | -43.5% |
 | Cut handoff vs full history | 10 paired | 10/10 both | -22.2% | +29.5% (worse: claim tokens only) |
 | Cheap retry vs direct advisor (forced fail) | 4 | equal | cost -90.2% | +49% slower |
-Limits: small n, gated independent minute/medium tasks, ceiling effects; escalation variance dominates when advisor left on (measured +75.8% cost) — hence advisor-off verification is part of the method.
+| Mixed cascade pooled vs all-Sonnet batched | 120/arm | 118/120 vs 120/120 | cost 18.6% of Sonnet, 11.2% of Opus | worse (282s vs 176s wall sum) |
+| Mixed cascade break-even | 120/arm | cheap fail 3/120 pooled, 3/3 resolved | break-even failure rate 23.6% vs Sonnet, 40.6% vs Opus | — |
+Limits: small n, gated independent minute/medium tasks, ceiling effects (mixed hard tier too easy: 2.5% cheap failure vs 15-30% expected, so the 81% saving is mix-inflated; break-even 23.6% is the transferable number); escalation variance dominates when advisor left on (measured +75.8% cost) — hence advisor-off verification is part of the method. Baselines are batched too: comparing a batched cascade to unbatched singles would credit cascade with batching's saving.

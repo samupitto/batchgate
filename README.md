@@ -4,7 +4,7 @@
 <a href="https://github.com/samupitto/batchgate/actions"><img src="https://img.shields.io/github/actions/workflow/status/samupitto/batchgate/ci.yml?style=for-the-badge&label=CI" alt="CI"></a>
 <img src="https://img.shields.io/badge/license-MIT-blue?style=for-the-badge" alt="MIT">
 <img src="https://img.shields.io/badge/tokens-%E2%88%9249..63%25-brightgreen?style=for-the-badge" alt="tokens">
-<img src="https://img.shields.io/badge/subscriptions%20measured-3-orange?style=for-the-badge" alt="3 subscriptions">
+<img src="https://img.shields.io/badge/Claude%20Code%20%C2%B7%20agy%20%C2%B7%20Codex-orange?style=for-the-badge" alt="Claude Code, agy, Codex">
 <a href="https://github.com/samupitto/batchgate/stargazers"><img src="https://img.shields.io/github/stars/samupitto/batchgate?style=for-the-badge" alt="stars"></a>
 </p>
 
@@ -18,7 +18,7 @@ re-read the whole transcript when one task fails. batchgate flips it:
 1. **Batch** independent, gated tasks into one cheap-model call (6 default,
    12 quota-bound, auto-tuned per provider/model/harness).
 2. **Gate** every task with a deterministic check. No gate → no batch.
-3. **Escalate only failures** — cheap retry first, then one advisor step —
+3. **Escalate only failures, pooled** — fails collected, ≤6 per advisor call —
    with a ≤1000-char cut handoff instead of replaying the transcript.
 4. **Advisor off, verified**: assert only the expected model ran. A hidden
    advisor once cost us **+75.8%** on an escalation. Now it's a hard stop.
@@ -34,7 +34,7 @@ python3 scripts/batchgate.py demo
 
 Or copy `skills/batchgate/` into your agent skills directory.
 
-## 📊 Measured on a home AI cluster, three subscriptions
+## 📊 Measured on a home AI cluster, Claude Code, agy, Codex
 
 Same tasks, same deterministic gate, both arms. Full table + limits:
 [benchmark/RESULTS.md](benchmark/RESULTS.md).
@@ -47,10 +47,11 @@ Same tasks, same deterministic gate, both arms. Full table + limits:
 | Batch 12 vs 6 replica | 36/arm | identical first-pass | **−18.5%/task** | parity |
 | Batch 6, advisor-off verified | 12 | 146/146 both | **−66.0%** | −43.5% |
 | Cut handoff vs full history | 10 paired | 10/10 both | **−22.2%** | +29.5% (tokens only) |
+| Mixed-difficulty cascade, pooled escalation | 120 task-arms | 118/120 (all-Sonnet 120/120) | **18.6% of all-Sonnet cost** | break-even fail rate 23.6% |
 
 Why it works: every call pays a fixed harness/context floor. Six tasks in
 one call pay it once. The saving is structural, not model magic — it held
-across three different subscriptions.
+across Claude Code, agy and Codex.
 
 ## 🎛️ Auto-tune, user wins
 
