@@ -57,6 +57,8 @@ Same tasks, same deterministic gate, both arms. Reasoning-heavy lots use batch-2
 
 **Quality first, no escalation cap:** escalate every gate FAIL; pooled chunking (≤6/call) is packaging only, residuals continue up to the top step. Cost is reported bounded (FAILs, escalations per step, total cost, escalation share, residual FAILs with cause), not a blocking ceiling. Historical cap-3 runs had ≤2 FAILs, so the cap never bound and numbers above are unchanged. Cap-hit run (n=8/arm, 391-check gate, 5/8 FAILs from an underspecified aggregate convention): makespan −63.5%, cost −81.1% gross proxy, quality 4/8 vs baseline 5/8 — escalation cannot resolve ambiguity (1/3 closed, advisor 0/3); define the convention in the brief or add a local recomputation gate.
 
+**Aggregate gate-recalc, adopted as zero-token hygiene:** before escalation, deterministically recompute only redundant aggregates derived solely from components already in the output and gated per element; never change components or invent an ambiguous/non-unique convention (escalate instead), record diffs, re-run the full gate, and escalate every remaining FAIL with no cap. Live evidence is neutral, not a saving claim: n=8, 627-check gate, delta 0.0% because the sole FAIL was a component error; quality equal 8/8, recomputation 0.13 ms, aggregate mutants restored 8/8 and component mutants never passed 0/8. A secondary replay corrected 4/6 FAILs, all the same repeated aggregate-convention case across 4 arms — not independent events.
+
 Why it works: every call pays a fixed harness/context floor. Six tasks in
 one call pay it once. The saving is structural, not model magic — it held
 across Claude Code, agy and Codex.
