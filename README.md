@@ -1,10 +1,81 @@
-# batchgate
-**Start cheap. Escalate only when a real check fails.**
-A skill + deterministic skeleton for agent batches: batch independent gated tasks to a cheap model (6/call, 12 quota-bound), gate every task, escalate only failures — cheap retry first, then one advisor step — with a <=1000-char cut handoff instead of replaying the transcript.
-```bash
+<p align="center"><img src="assets/social-preview.png" alt="batchgate" width="100%"></p>
+
+<p align="center">
+<a href="https://github.com/samupitto/batchgate/actions"><img src="https://img.shields.io/github/actions/workflow/status/samupitto/batchgate/ci.yml?style=for-the-badge&label=CI" alt="CI"></a>
+<img src="https://img.shields.io/badge/license-MIT-blue?style=for-the-badge" alt="MIT">
+<img src="https://img.shields.io/badge/tokens-%E2%88%9249..63%25-brightgreen?style=for-the-badge" alt="tokens">
+<img src="https://img.shields.io/badge/subscriptions%20measured-3-orange?style=for-the-badge" alt="3 subscriptions">
+<a href="https://github.com/samupitto/batchgate/stargazers"><img src="https://img.shields.io/github/stars/samupitto/batchgate?style=for-the-badge" alt="stars"></a>
+</p>
+
+# batchgate 🚪
+
+## Start cheap. Escalate only when a real check fails.
+
+Most agent batches pay the expensive model for every task, then pay again to
+re-read the whole transcript when one task fails. batchgate flips it:
+
+1. **Batch** independent, gated tasks into one cheap-model call (6 default,
+   12 quota-bound, auto-tuned per provider/model/harness).
+2. **Gate** every task with a deterministic check. No gate → no batch.
+3. **Escalate only failures** — cheap retry first, then one advisor step —
+   with a ≤1000-char cut handoff instead of replaying the transcript.
+4. **Advisor off, verified**: assert only the expected model ran. A hidden
+   advisor once cost us **+75.8%** on an escalation. Now it's a hard stop.
+
+<p align="center"><img src="assets/demo.svg" alt="demo" width="90%"></p>
+
+## ⚡ 30-second start
+
+```sh
+npx skills add samupitto/batchgate
 python3 scripts/batchgate.py demo
 ```
-Measured on a home AI cluster across three subscriptions: batching cut tokens 49-63% at equal gate quality; batch-12 replicated at -18.5% tokens/task vs batch-6; cut handoff -22.2% tokens at equal quality. Full table + honest limits: [benchmark/RESULTS.md](benchmark/RESULTS.md).
-Auto-tune batch size per provider/model/harness: `python3 scripts/autotune.py --help` (probe candidates 3/6/9/12, constraints-first scoring, user config in `config.example.json` always wins).
-Install the skill: copy `skills/batchgate/` into your agent skills directory.
-MIT.
+
+Or copy `skills/batchgate/` into your agent skills directory.
+
+## 📊 Measured on a home AI cluster, three subscriptions
+
+Same tasks, same deterministic gate, both arms. Full table + limits:
+[benchmark/RESULTS.md](benchmark/RESULTS.md).
+
+| experiment | n | quality | tokens | latency |
+|---|---|---|---|---|
+| Batch 3 vs singles (Claude) | 6/arm | 74/74 both | **−48.6%** | −40.7% |
+| Batch (Gemini) | 6/arm | equal | **−62.7%** | −29.4% |
+| Batch (Codex) | 6/arm | equal | **−49.9%** | −45.1% |
+| Batch 12 vs 6 replica | 36/arm | identical first-pass | **−18.5%/task** | parity |
+| Batch 6, advisor-off verified | 12 | 146/146 both | **−66.0%** | −43.5% |
+| Cut handoff vs full history | 10 paired | 10/10 both | **−22.2%** | +29.5% (tokens only) |
+
+Why it works: every call pays a fixed harness/context floor. Six tasks in
+one call pay it once. The saving is structural, not model magic — it held
+across three different subscriptions.
+
+## 🎛️ Auto-tune, user wins
+
+Batch size is measured, not hard-coded: `scripts/autotune.py` probes
+3/6/9/12 on your provider/model/harness with constraints-first scoring
+(parse failures = disqualified). A user-fixed size in
+`~/.config/batchgate/config.json` (see `config.example.json`) always wins.
+
+## When NOT to use it
+
+Dependent tasks, long tasks, ungated tasks, latency-critical single tasks,
+shared-context work where tasks must see each other. Batchgate is for
+scout / review / classify / fix batches with a real check per task.
+
+## Honest limits
+
+Small n, gated independent minute/medium tasks, ceiling effects in several
+runs; escalation variance dominates when the advisor is left on (measured
++75.8% cost) — hence advisor-off verification is part of the method, not
+an option. Claim only what you measured; we do.
+
+## Sister skill
+
+**[once-bitten](https://github.com/samupitto/once-bitten)** — correct your
+agent once, compile the correction into a deterministic check, and it can't
+ship that mistake again (10/10 real corrections converted).
+
+MIT licensed. ⭐ Star it if your quota burns faster than your tasks finish.
