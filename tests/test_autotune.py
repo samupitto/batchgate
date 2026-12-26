@@ -44,6 +44,11 @@ class TestAutotune(unittest.TestCase):
         r = resolve_batch(cli_batch=12, cfg={}, cache={},
                           est_output_tokens=1000, max_output_tokens=8000)
         self.assertLessEqual(r["batch_size"], 5)
+    def test_zero_tokens_wall_no_zero_division(self):
+        rows=[dict(r, tokens=0, wall_s=0) for r in ROWS]
+        self.assertIsNone(score_probe(rows, "balanced"))
+        rows=[dict(r) for r in ROWS]; rows[1]["tokens"]=0
+        self.assertIsNone(score_probe(rows, "balanced"))
     def test_probe_plan_shape(self):
         plan = probe_plan()
         self.assertEqual(len(plan), 8)

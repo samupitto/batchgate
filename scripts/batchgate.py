@@ -5,6 +5,8 @@ Stdlib only. No model calls: this is the deterministic skeleton around your agen
 import argparse, json, sys
 
 def plan(tasks, batch_size=6, quota_bound=False):
+    if not isinstance(batch_size, int) or isinstance(batch_size, bool) or batch_size < 1:
+        raise ValueError(f"batch_size must be a positive integer, got {batch_size!r}")
     if quota_bound: batch_size = max(batch_size, 12)
     indep = [t for t in tasks if t.get("independent", True) and t.get("gated", True)]
     solo = [t for t in tasks if t not in indep]

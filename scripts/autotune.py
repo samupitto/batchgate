@@ -84,6 +84,8 @@ def score_probe(rows, objective="balanced"):
             continue
         if r.get("parse_fail", 0) > 0:
             continue
+        if r.get("tokens", 0) <= 0 or r.get("wall_s", 0) <= 0:
+            continue  # invalid measurement; also guards balanced normalization /0
         by[b] = r
     if 3 not in by or 6 not in by:
         return None

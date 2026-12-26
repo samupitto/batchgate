@@ -21,3 +21,7 @@ def test_pooled_only_fails_max6():
 def test_pooled_near_fail_retry():
     out=pooled_escalate([{"id":"a","passed":False,"ratio":0.8,"attempts":1},{"id":"b","passed":True}])
     assert out["cheap_retry"]==["a"] and out["advisor_pools"]==[] and out["accept"]==["b"]
+def test_plan_rejects_nonpositive_batch_size():
+    for bad in (-1, 0):
+        try: plan([{"id":"a"},{"id":"b"}], batch_size=bad); assert False, bad
+        except ValueError: pass
